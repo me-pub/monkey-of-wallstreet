@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monkey of Wall Street | Can a Monkey Beat the Market?</title>
+    <meta name="description"
+        content="Simulate the famous Wall Street experiment: Can a blindfolded monkey throwing darts beat expert stock pickers?">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="monkey-icon">🐒</div>
+                <h1 class="hero-title">Monkey of <span class="gradient-text">Wall Street</span></h1>
+                <p class="hero-subtitle">Can a blindfolded monkey throwing darts at stock listings beat the market?</p>
+                <p class="hero-quote">"A blindfolded monkey throwing darts at a newspaper's financial pages could select
+                    a portfolio that would do just as well as one carefully selected by experts."</p>
+                <p class="hero-author">— Burton Malkiel, A Random Walk Down Wall Street</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Section -->
+    <main class="app-section">
+        <div class="container">
+            <!-- Control Panel -->
+            <section class="control-panel glass">
+                <h2 class="section-title">🎯 Simulation Settings</h2>
+                <p class="section-subtitle">Using <span id="stockCount" class="highlight">500+</span> S&P 500 stocks
+                    (2013-2018 historical data)</p>
+
+                <div class="controls-grid">
+                    <!-- Investment Amount -->
+                    <div class="control-group">
+                        <label for="investment">Investment Amount</label>
+                        <div class="input-wrapper">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="investment" value="10000" min="1000" max="1000000" step="1000">
+                        </div>
+                    </div>
+
+                    <!-- Date Range -->
+                    <div class="control-group">
+                        <label>Date Range</label>
+                        <div class="date-range-wrapper">
+                            <input type="date" id="startDate">
+                            <span class="date-separator">to</span>
+                            <input type="date" id="endDate">
+                        </div>
+                        <button id="randomizeDates" class="btn btn-secondary btn-small">
+                            🎲 Randomize Dates
+                        </button>
+                    </div>
+
+                    <!-- Number of Monkeys -->
+                    <div class="control-group">
+                        <label for="numMonkeys">Number of Monkeys</label>
+                        <input type="range" id="numMonkeys" value="50" min="1" max="200" step="1">
+                        <span class="range-value" id="numMonkeysValue">50</span>
+                    </div>
+                </div>
+
+                <div class="control-actions">
+                    <button id="runSimulation" class="btn btn-primary">
+                        <span class="btn-icon">🎯</span>
+                        Let Monkeys Pick Stocks!
+                    </button>
+                    <button id="resetSimulation" class="btn btn-secondary">
+                        Reset
+                    </button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state hidden">
+                    <div class="spinner"></div>
+                    <p>Monkeys are picking stocks...</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section hidden">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-content">
+                            <h3 class="stat-label">Index Return</h3>
+                            <p class="stat-value" id="indexReturn">--</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon">🐒</div>
+                        <div class="stat-content">
+                            <h3 class="stat-label">Avg. Monkey Return</h3>
+                            <p class="stat-value" id="avgMonkeyReturn">--</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon">🏆</div>
+                        <div class="stat-content">
+                            <h3 class="stat-label">Monkeys Beat Market</h3>
+                            <p class="stat-value" id="monkeyWinRate">--</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon">🎰</div>
+                        <div class="stat-content">
+                            <h3 class="stat-label">Best Monkey</h3>
+                            <p class="stat-value" id="bestMonkey">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Best Monkey's Stock Picks -->
+                <div class="stock-picks-container glass">
+                    <h3 class="chart-title">🏆 Best Monkey's Stock Picks</h3>
+                    <div class="stock-picks-grid" id="bestMonkeyPicks">
+                        <!-- Stock picks will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="chart-container glass">
+                    <h3 class="chart-title">Portfolio Performance Over Time</h3>
+                    <canvas id="performanceChart"></canvas>
+                </div>
+
+                <!-- Distribution Chart -->
+                <div class="charts-row">
+                    <div class="chart-container glass">
+                        <h3 class="chart-title">Return Distribution</h3>
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                    <div class="chart-container glass">
+                        <h3 class="chart-title">Win Rate</h3>
+                        <canvas id="winRateChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Educational Section -->
+            <section class="education-section glass">
+                <h2 class="section-title">💡 Key Insights</h2>
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <h4>📊 The 90% Rule</h4>
+                        <p>Over a 15-year period, index funds outperform 90% of actively managed funds when accounting
+                            for fees.</p>
+                    </div>
+                    <div class="insight-card">
+                        <h4>🎲 Luck vs. Skill</h4>
+                        <p>The few funds that beat the market are often attributed to luck rather than skill, as they
+                            struggle to maintain performance over time.</p>
+                    </div>
+                    <div class="insight-card">
+                        <h4>🧠 Efficient Market</h4>
+                        <p>Because there are so many rational actors, any winning strategy is quickly identified and
+                            incorporated by others, neutralizing its advantage.</p>
+                    </div>
+                    <div class="insight-card">
+                        <h4>💬 Buffett's Advice</h4>
+                        <p>"By periodically investing in an index fund, the know-nothing investor can actually
+                            outperform most investment professionals." — Warren Buffett</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Based on <em>A Random Walk Down Wall Street</em> by Burton Malkiel</p>
+            <p class="footer-note">This is an educational simulation using historical S&P 500 stock data (2013-2018).
+                Past performance does not guarantee future results.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="data-loader.js"></script>
+    <script src="simulation.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
